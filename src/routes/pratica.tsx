@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DrawCanvas } from "@/components/draw-canvas";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,18 +33,44 @@ function separarLeituras(readings: string[]) {
 
 function Pratica() {
   const [modo, setModo] = useState<Modo>("hiragana");
-  const [nivel, setNivel] = useState<JlptLevel>("N5");
+  const [nivel, setNivel] = useState<JlptLevel | "Extra">("N5");
+  const [extras, setExtras] = useState<string[]>([]);
+  const [api, setApi] = useState<{ on: string[]; kun: string[] } | null>(null);
   const [i, setI] = useState(0);
 
   const lista = useMemo(() => {
     if (modo === "hiragana") return hiragana.map((k) => ({ char: k.char, sub: k.romaji }));
     if (modo === "katakana") return katakana.map((k) => ({ char: k.char, sub: k.romaji }));
+    if (nivel === "Extra") return extras.map((c) => ({ char: c, sub: "kanji de nomes (jinmeiyō)", readings: [] as string[] }));
     return kanji.filter((k) => k.level === nivel).map((k) => ({ char: k.char, sub: k.meaning, readings: k.readings }));
-  }, [modo, nivel]);
+  }, [modo, nivel, extras]);
+
+  useEffect(() => {
+    if (nivel !== "Extra" || extras.length) return;
+    fetch("https://kanjiapi.dev/v1/kanji/jinmeiyo")
+      .then((r) => r.json())
+      .then((l: string[]) => setExtras(l))
+      .catch(() => {});
+  }, [nivel, extras.length]);
 
   const item = lista[i % Math.max(lista.length, 1)];
+  const ehKanji = modo === "kanji" && !!item;
+  useEffect(() => {
+    setApi(null);
+    if (!ehKanji || !item) return;
+    let vivo = true;
+    fetch(`https://kanjiapi.dev/v1/kanji/${encodeURIComponent(item.char)}`)
+      .then((r) => r.json())
+      .then((d: { on_readings?: string[]; kun_readings?: string[] }) => {
+        if (vivo) setApi({ on: d.on_readings ?? [], kun: d.kun_readings ?? [] });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [ehKanji, item?.char]);
   const r = (item as { readings?: string[] } | undefined)?.readings;
-  const leituras = r ? separarLeituras(r) : null;
+  const leituras = ehKanji ? (api ?? (r ? separarLeituras(r) : { on: [], kun: [] })) : null;
 
   const trocar = (m: Modo) => {
     setModo(m);
@@ -63,7 +89,7 @@ function Pratica() {
       </div>
       {modo === "kanji" && (
         <div className="flex flex-wrap gap-2">
-          {jlptLevels.map((n) => (
+          {[...jlptLevels, "Extra" as const].map((n) => (
             <button
               key={n}
               type="button"
