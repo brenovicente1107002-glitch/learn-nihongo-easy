@@ -9,11 +9,12 @@ import { useSrs } from "@/hooks/use-srs";
 import { LessonPlayer } from "@/components/lesson-player";
 import { formatDue, lessonQuestions } from "@/lib/srs";
 import { frases } from "@/lib/sentences";
+import { everydayPhrases } from "@/data/everyday-phrases";
 import { JaText } from "@/components/furigana";
 import { dicaFrase, nuancesPara, NUANCES_GERAIS } from "@/data/nuances";
 import { speakJa } from "@/lib/tts";
 import { licaoPorId, licoes } from "@/data/japanese";
-import { ArrowLeft, ArrowRight, CalendarClock, Play, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarClock, Lightbulb, Play, Volume2 } from "lucide-react";
 
 export const Route = createFileRoute("/licoes/$id")({
   loader: ({ params }) => {
@@ -61,7 +62,8 @@ function AudioButton({ text, label }: { text: string; label?: string }) {
 function LicaoPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
-  const licao = licaoPorId(id)!;
+  const licao = licaoPorId(id);
+  if (!licao) throw notFound();
   const { done, complete } = useProgress();
   const { review, getCard } = useSrs();
   const card = getCard(licao.id);
@@ -151,6 +153,25 @@ function LicaoPage() {
           </Button>
         </CardContent>
       </Card>
+
+      <section aria-labelledby="everyday-phrases-heading" className="space-y-4">
+        <h2 id="everyday-phrases-heading" className="font-display text-xl font-bold">Japonês do dia a dia</h2>
+        <div className="space-y-5">
+          {everydayPhrases(licao.level, licao.content.kind === "mista" ? licao.content.vocab.map((v) => v.word) : [], licao.id).map((f) => (
+            <div key={f.jp} className="slide-up space-y-2">
+              <div className="flex items-start gap-2">
+                <span className="min-w-0 flex-1 font-display text-lg leading-relaxed"><JaText text={f.jp} /></span>
+                <AudioButton text={f.jp} />
+              </div>
+              <p className="text-sm text-muted-foreground">{f.pt}</p>
+              <p className="flex items-start gap-2 text-sm text-foreground">
+                <Lightbulb aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>{f.dica}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {licao.content.kind === "kana" && (
         <Card>

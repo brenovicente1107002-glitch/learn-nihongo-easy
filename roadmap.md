@@ -15,3 +15,4 @@
 - [x] Remover aba Início e decorações (flor, kanji, estrela) da trilha
 - [x] Remover corações e limite de erros das lições
 - [x] Mover estatísticas e ofensiva para a aba Conta
+- [x] Add everyday phrases with individual tips to every lesson and verify on mobile.
