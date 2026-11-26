@@ -10,7 +10,7 @@ import { LessonPlayer } from "@/components/lesson-player";
 import { formatDue, lessonQuestions } from "@/lib/srs";
 import { frases } from "@/lib/sentences";
 import { JaText } from "@/components/furigana";
-import { NUANCES, dicaFrase, nuancesPara } from "@/data/nuances";
+import { dicaFrase, nuancesPara, NUANCES_GERAIS } from "@/data/nuances";
 import { speakJa } from "@/lib/tts";
 import { licaoPorId, licoes } from "@/data/japanese";
 import { ArrowLeft, ArrowRight, CalendarClock, Play, Volume2 } from "lucide-react";
@@ -220,7 +220,8 @@ function LicaoPage() {
 
           {(() => {
             const especificas = nuancesPara(licao.content.vocab.map((v) => v.word));
-            const lista = especificas.length > 0 ? especificas : NUANCES.slice(0, 2);
+            const extras = NUANCES_GERAIS.filter((g) => !especificas.includes(g));
+            const lista = [...especificas, ...extras];
             return (
               <Card className="slide-up">
                 <CardHeader>
@@ -228,7 +229,7 @@ function LicaoPage() {
                   <CardDescription>
                     Em japonês, o jeito de falar muda com quem você conversa: forma educada (です/ます) com
                     desconhecidos e no trabalho; forma simples com amigos e família. Palavras de mesmo
-                    significado também mudam o tom.
+                    significado também mudam o tom — inclusive os vários "obrigado" e "por favor".
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
