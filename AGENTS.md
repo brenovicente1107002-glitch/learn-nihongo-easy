@@ -18,3 +18,4 @@
 - Use dictionary-backed furigana aligned to kana anchors rather than arbitrary individual kanji readings; this prevents guessed compound pronunciations and ruby over kana.
 - Keep everyday lesson examples in a reviewed, level-tagged phrase bank with translations and individual tips; select by lesson vocabulary without changing saved lesson IDs.
 - Grade practice reading quizzes against dictionary-separated on/kun readings with kana normalization; never infer reading categories from the unclassified local kanji list.
+- Keep standalone kanji study progress in a dedicated browser store and merge completed lesson kanji for review eligibility; this avoids changing lesson IDs or inflating lesson statistics.

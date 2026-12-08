@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { KanjiStudy } from "@/components/kanji-study";
+import { useKanjiStudy } from "@/hooks/use-kanji-study";
 import { LevelTabs } from "@/components/level-tabs";
 import { kanji, jlptInfo, jlptLevels, type JlptLevel } from "@/data/japanese";
 
@@ -12,12 +12,12 @@ export const Route = createFileRoute("/kanji")({
       {
         name: "description",
         content:
-          "Estude kanji de todos os níveis do JLPT (N5, N4, N3, N2 e N1) com significados e leituras.",
+          "Aprenda kanji de cinco em cinco do JLPT N5 ao N1 e revise os caracteres já aprendidos.",
       },
       { property: "og:title", content: "Kanji N5 a N1 — Nihongo Quest" },
       {
         property: "og:description",
-        content: "Kanji de todos os níveis do JLPT com significados, leituras on'yomi e kun'yomi.",
+        content: "Aprenda grupos de cinco kanji com significados e leituras e revise somente os kanji já aprendidos.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/kanji")({
 
 function KanjiPage() {
   const [level, setLevel] = useState<JlptLevel>("N5");
+  const { learned, learn, ready } = useKanjiStudy();
   const counts = Object.fromEntries(
     jlptLevels.map((l) => [l, kanji.filter((k) => k.level === l).length]),
   );
@@ -44,40 +45,13 @@ function KanjiPage() {
 
       <LevelTabs value={level} onChange={setLevel} counts={counts} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{jlptInfo[level].title}</CardTitle>
-          <CardDescription>{jlptInfo[level].description}</CardDescription>
-        </CardHeader>
-      </Card>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {list.map((k) => (
-          <Card key={k.char} className="overflow-hidden">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <Badge variant="outline">{k.level}</Badge>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-3">
-                <span className="font-display text-5xl font-bold text-foreground">{k.char}</span>
-                <div>
-                  <div className="font-display text-lg font-semibold text-primary">{k.meaning}</div>
-                  <div className="text-sm text-muted-foreground">{k.readings.join(" · ")}</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      <div>
+        <h2 className="font-display text-lg font-semibold">{jlptInfo[level].title}</h2>
+        <p className="text-sm text-muted-foreground">{jlptInfo[level].description}</p>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Leituras on'yomi e kun'yomi</CardTitle>
-          <CardDescription>Os kanji podem ter mais de uma leitura.</CardDescription>
-        </CardHeader>
-        <CardContent>
+      {ready ? <KanjiStudy key={level} list={list} learned={learned} learn={learn} /> : <p role="status" className="text-muted-foreground">Carregando seu progresso…</p>}
+      <section className="space-y-3">
+          <h2 className="font-display text-lg font-semibold">Leituras on'yomi e kun'yomi</h2>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li>
               <strong className="text-foreground">On'yomi:</strong> leitura de origem chinesa, usada
@@ -92,8 +66,7 @@ function KanjiPage() {
               kun'yomi; em palavras compostas, on'yomi é mais comum.
             </li>
           </ul>
-        </CardContent>
-      </Card>
+      </section>
     </div>
   );
 }
