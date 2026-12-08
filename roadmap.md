@@ -16,3 +16,4 @@
 - [x] Remover corações e limite de erros das lições
 - [x] Mover estatísticas e ofensiva para a aba Conta
 - [x] Add everyday phrases with individual tips to every lesson and verify on mobile.
+- [x] Add and verify an On’yomi/Kun’yomi kanji quiz on Prática.

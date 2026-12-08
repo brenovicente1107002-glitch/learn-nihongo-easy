@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { DrawCanvas } from "@/components/draw-canvas";
+import { KanjiReadingQuiz } from "@/components/kanji-reading-quiz";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -11,10 +12,10 @@ import { speakJa } from "@/lib/tts";
 export const Route = createFileRoute("/pratica")({
   head: () => ({
     meta: [
-      { title: "Prática de escrita — Nihongo Quest" },
-      { name: "description", content: "Pratique hiragana, katakana e kanji desenhando na ordem certa dos traços." },
-      { property: "og:title", content: "Prática de escrita — Nihongo Quest" },
-      { property: "og:description", content: "Desenhe kana e kanji com guia de traços e leituras on'yomi e kun'yomi." },
+      { title: "Prática de escrita e quiz de kanji — Nihongo Quest" },
+      { name: "description", content: "Pratique a escrita de kana e kanji e teste suas leituras on’yomi e kun’yomi." },
+      { property: "og:title", content: "Prática de escrita e quiz de kanji — Nihongo Quest" },
+      { property: "og:description", content: "Desenhe kana e kanji com guia de traços e responda ao quiz de leituras chinesas e japonesas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,6 +38,7 @@ function Pratica() {
   const [extras, setExtras] = useState<string[]>([]);
   const [api, setApi] = useState<{ on: string[]; kun: string[] } | null>(null);
   const [i, setI] = useState(0);
+  const [atividade, setAtividade] = useState<"desenho" | "quiz">("desenho");
 
   const lista = useMemo(() => {
     if (modo === "hiragana") return hiragana.map((k) => ({ char: k.char, sub: k.romaji }));
@@ -44,6 +46,7 @@ function Pratica() {
     if (nivel === "Extra") return extras.map((c) => ({ char: c, sub: "kanji de nomes (jinmeiyō)", readings: [] as string[] }));
     return kanji.filter((k) => k.level === nivel).map((k) => ({ char: k.char, sub: k.meaning, readings: k.readings }));
   }, [modo, nivel, extras]);
+  const quizCharacters = useMemo(() => lista.map((entry) => entry.char), [lista]);
 
   useEffect(() => {
     if (nivel !== "Extra" || extras.length) return;
@@ -88,6 +91,12 @@ function Pratica() {
         ))}
       </div>
       {modo === "kanji" && (
+        <div className="flex gap-2" role="group" aria-label="Atividade de kanji">
+          <Button variant={atividade === "desenho" ? "default" : "outline"} aria-pressed={atividade === "desenho"} onClick={() => setAtividade("desenho")}>Desenhar</Button>
+          <Button variant={atividade === "quiz" ? "default" : "outline"} aria-pressed={atividade === "quiz"} onClick={() => setAtividade("quiz")}>Quiz de leituras</Button>
+        </div>
+      )}
+      {modo === "kanji" && (
         <div className="flex flex-wrap gap-2">
           {[...jlptLevels, "Extra" as const].map((n) => (
             <button
@@ -108,7 +117,7 @@ function Pratica() {
         </div>
       )}
 
-      {item && (
+      {modo === "kanji" && atividade === "quiz" ? <KanjiReadingQuiz key={nivel} characters={quizCharacters} /> : item && (
         <Card key={`${modo}-${item.char}`} className="slide-up">
           <CardContent className="space-y-4 pt-6">
             <div className="flex items-center justify-between">
